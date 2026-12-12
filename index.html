@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bobo Water Tracker</title>
+<style>
+  *{box-sizing:border-box}
+  body{font-family:system-ui,sans-serif;margin:0;padding:20px;background:#0f172a;color:white;text-align:center}
+  .card{background:#1e293b;border-radius:20px;padding:20px;max-width:420px;margin:0 auto}
+  h1{font-size:26px;margin:5px 0}
+  p{color:#cbd5e1;font-size:16px}
+  .big{font-size:64px;font-weight:800;margin:10px 0}
+  .bar{height:22px;background:#334155;border-radius:20px;overflow:hidden;margin:15px 0}
+  .fill{height:100%;background:#38bdf8;width:0%;transition:0.3s}
+  button{border:none;border-radius:14px;padding:16px;font-size:18px;font-weight:700;cursor:pointer;width:100%;margin:6px 0}
+  .add{background:#38bdf8;color:#082f49}
+  .small{background:#334155;color:white}
+  .reset{background:transparent;color:#fda4af;border:1px solid #475569}
+  .row{display:flex;gap:10px}
+  .row button{flex:1}
+  select{width:100%;padding:12px;border-radius:12px;font-size:16px;margin:8px 0;background:#0f172a;color:white;border:1px solid #475569}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>💧 BOBO Water Tracker</h1>
+  <p id="date"></p>
+
+  <label>Daily Goal</label>
+  <select id="goal" onchange="setGoal()">
+    <option value="6">6 glasses - 1.5L</option>
+    <option value="8" selected>8 glasses - 2L</option>
+    <option value="10">10 glasses - 2.5L</option>
+    <option value="12">12 glasses - 3L</option>
+  </select>
+
+  <div class="big"><span id="count">0</span> / <span id="goalText">8</span></div>
+  <p>glasses today • <span id="ml">0</span> ml</p>
+  <div class="bar"><div class="fill" id="fill"></div></div>
+  <p id="msg">Let's start! Take your first glass.</p>
+
+  <button class="add" onclick="addWater(1)">+ Add 1 Glass (250ml) 💧</button>
+  <div class="row">
+    <button class="small" onclick="addWater(0.5)">+ Half Glass</button>
+    <button class="small" onclick="removeWater()">- Remove</button>
+  </div>
+  <button class="reset" onclick="resetDay()">Reset Today</button>
+  <p style="font-size:13px">Tip: Sip slowly. Avoid very cold water if dust/smell irritates you.</p>
+</div>
+
+<script>
+let today = new Date().toDateString();
+document.getElementById('date').innerText = today;
+let saved = JSON.parse(localStorage.getItem('water') || '{}');
+if(saved.date !== today){ saved = {date: today, count: 0, goal: 8}; }
+let count = saved.count || 0;
+let goal = saved.goal || 8;
+document.getElementById('goal').value = goal;
+
+function save(){ localStorage.setItem('water', JSON.stringify({date: today, count, goal})); }
+function update(){
+  document.getElementById('count').innerText = count;
+  document.getElementById('goalText').innerText = goal;
+  document.getElementById('ml').innerText = count * 250;
+  document.getElementById('fill').style.width = Math.min(100, count/goal*100) + '%';
+  let msg = document.getElementById('msg');
+  if(count === 0) msg.innerText = "Let's start! Take your first glass.";
+  else if(count < goal) msg.innerText = `Good job! ${goal - count} more to go. You can do it!`;
+  else msg.innerText = "🎉 You did it! Goal reached for today!";
+  save();
+}
+function addWater(n){ count = Math.round((count + n)*10)/10; update(); }
+function removeWater(){ count = Math.max(0, count - 1); update(); }
+function resetDay(){ count = 0; update(); }
+function setGoal(){ goal = parseInt(document.getElementById('goal').value); update(); }
+update();
+</script>
+</body>
+</html>
